@@ -12,7 +12,8 @@
   `alembic.ini`, `.env.example`; web scaffold (Next 15.5.29 / React 19.3.1 / TS 5.9.3 / Tailwind
   3.4.19 / vitest 5 / MSW 3), `api-client`, `format`, `query-keys`, `components/ui/*`, 16 web tests;
   `Makefile`, `scripts/check.sh`, `scripts/generate-contract.sh`, `openapi/openapi.json`,
-  `web/src/api/generated/schema.d.ts`, `docker-compose.yml`, `Caddyfile`, Dockerfiles, ADR 0001.
+  `web/src/api/generated/schema.d.ts`, `docker-compose.yml`, `Caddyfile`, Dockerfiles, ADR 0001;
+  `README.md`, `CLAUDE.md`, `CONTRIBUTING.md`.
 - **Deviations from the command file:**
   1. **Problem body carries `code`** (plus `errors: list[dict]`, arbitrary `extra` members) and the
      error hierarchy adds `BadRequest` 400, `Locked` 423, `TooManyRequests` 429, `InternalError` 500.
@@ -50,6 +51,9 @@
   14. **`backend/.env.example` + `web/.env.example`**, not PROTOCOL:56's root `.env.example`.
   15. Extra unowned-but-needed files: `web/eslint.config.mjs`, `web/tests/msw/{handlers,server}.ts`,
       `web/tests/format.test.ts`.
+  16. **`README.md` created at S01 instead of S25** (user request) — it already carries F25's required
+      shape, so F25 extends it rather than creating it; recorded in amendment A01-F25.
+      `CLAUDE.md` and `CONTRIBUTING.md` are owned by no feature.
 - **Contract drift:** yes, one deliberate change — the problem+json body now includes `code` (and
   passes extra members such as `retry_after_seconds`). Every request/response shape other than that
   matches the command file. `/health` and `/api/v1/health` both exist; `openapi/openapi.json` has two
@@ -66,7 +70,7 @@
   - **F23** — route sweeps must use `iter_api_routes` (amendment A01-F23); `get_db` is the single
     overridable session dependency.
   - **F26** — `pytest-cov`, `email-validator` and `freezegun` are declared in `backend/pyproject.toml`.
-- **Amendments created:** A01-F03, A01-F23.
+- **Amendments created:** A01-F03, A01-F23, A01-F25.
 - **Open questions for the user:**
   1. `PROTOCOL.md:106` still documents the error body without `code`, and `f01-foundation.md:188-192`
      still shows the uncorrected capability matrix. Both documents now disagree with shipped code;
