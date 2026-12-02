@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+test-results/
+playwright-report/
+.pnpm-store/
+
+# Local scratch (planning probes, throwaway venvs)
+.tmp/
+
+# Runtime data and SQLite sidecars
+backend/data/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+
+# Secrets and local configuration
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Generated TypeScript is COMMITTED (contract drift gate) — do not add
+# web/src/api/generated/ or openapi/openapi.json here.
