@@ -22,8 +22,8 @@ step "backend: ruff check"
 step "backend: ruff format --check"
 (cd "$BACKEND" && uv run ruff format --check .)
 
-step "backend: mypy"
-(cd "$BACKEND" && uv run mypy app)
+step "backend: pyright"
+(cd "$BACKEND" && uv run pyright)
 
 step "backend: pytest"
 (cd "$BACKEND" && uv run pytest -q)

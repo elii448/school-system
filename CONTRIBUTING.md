@@ -13,6 +13,7 @@ This is the contributor guide. The authoritative execution rules are
 | pnpm | 12.x | installed with node |
 | git | any recent | |
 | make | 4.x | on this host it is user-local at `~/.local/bin/make` |
+| pyright | 1.1.4xx | installed by `uv sync`; needs `node` on `PATH` (the `Makefile` adds it) |
 | docker | optional | needed only to run the compose stack |
 
 Everything runs inside WSL:
@@ -68,7 +69,7 @@ Do not start the next session in the same working tree until the current one is 
   (`{items,total,page,page_size}`) and `paginate(db, stmt, page, page_size)`.
 - **Every mutation is role-gated and audited**: `Depends(require_role(...))` and `audit.record(...)`
   in the same transaction.
-- **Python**: ruff with line length 100; `mypy app` clean; annotate every function.
+- **Python**: ruff with line length 100; `pyright` clean; annotate every function.
 - **TypeScript**: `strict`, no `any`, response types come from `@/api/generated/schema` — never
   re-declare a payload shape locally.
 - **Time**: store timezone-aware UTC; display in `Asia/Manila` via `lib/format.ts`.

@@ -22,8 +22,8 @@ dev = [
     "pytest-cov>=6",
     "httpx>=0.29,<1.0",
     "ruff>=0.17,<1.0",
-    "mypy>=2.4,<3.0",
     "freezegun>=1.5",
+    "pyright>=1.1.400",
 ]
 
 # The backend is an application, not a distributable package: `uv sync` builds a
@@ -43,17 +43,17 @@ ignore = ["E501"]
 [tool.ruff.lint.per-file-ignores]
 "migrations/versions/*.py" = ["E501", "I001", "UP"]
 
-[tool.mypy]
-python_version = "3.12"
-warn_unused_configs = true
-disallow_untyped_defs = true
-no_implicit_optional = true
-warn_redundant_casts = true
-warn_unused_ignores = true
-
-[[tool.mypy.overrides]]
-module = ["aiosqlite.*", "pwdlib.*", "freezegun.*", "argon2.*"]
-ignore_missing_imports = true
+[tool.pyright]
+include = ["app"]
+exclude = [".venv", "**/__pycache__", "migrations"]
+pythonVersion = "3.12"
+# "standard" is the deliberate middle: strict-mode noise in a FastAPI +
+# SQLAlchemy codebase trains people to ignore the checker.
+typeCheckingMode = "standard"
+venvPath = "."
+venv = ".venv"
+reportMissingImports = true
+reportMissingTypeStubs = false
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

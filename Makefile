@@ -49,9 +49,9 @@ lint:
 	cd $(BACKEND) && uv run ruff format --check .
 	cd $(WEB) && pnpm lint
 
-## typecheck: mypy (backend) + tsc (frontend)
+## typecheck: pyright (backend) + tsc (frontend)
 typecheck:
-	cd $(BACKEND) && uv run mypy app
+	cd $(BACKEND) && uv run pyright
 	cd $(WEB) && pnpm typecheck
 
 ## contract: regenerate the OpenAPI snapshot and the TypeScript types
@@ -72,6 +72,6 @@ seed:
 
 ## clean: remove caches and build output (never the database)
 clean:
-	rm -rf $(BACKEND)/.pytest_cache $(BACKEND)/.mypy_cache $(BACKEND)/.ruff_cache
+	rm -rf $(BACKEND)/.pytest_cache $(BACKEND)/.ruff_cache
 	rm -rf $(WEB)/.next $(WEB)/coverage $(WEB)/test-results
 	find $(BACKEND) -name __pycache__ -type d -prune -exec rm -rf {} +

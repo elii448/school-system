@@ -29,10 +29,10 @@ Everything runs through the `Makefile`; `make check` is the gate.
 | Command | What it does |
 |---|---|
 | `make install` | backend venv (`uv sync`) + `web` node_modules (`pnpm install`) |
-| `make check` | the full gate: ruff, format, mypy, pytest, eslint, tsc, vitest, contract drift |
+| `make check` | the full gate: ruff, format, pyright, pytest, eslint, tsc, vitest, contract drift |
 | `make test` | backend pytest + frontend vitest |
 | `make lint` | `ruff check`, `ruff format --check`, `eslint` |
-| `make typecheck` | `mypy app` + `tsc --noEmit` |
+| `make typecheck` | `pyright` + `tsc --noEmit` |
 | `make contract` | regenerate `openapi/openapi.json` and the TypeScript types |
 | `make db-upgrade` | `alembic upgrade head` |
 | `make api` | uvicorn on `:8000`, one worker (SQLite is single-writer) |

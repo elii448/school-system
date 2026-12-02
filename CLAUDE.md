@@ -38,7 +38,7 @@ wsl.exe -d Ubuntu-26.04 -- bash -lc "cd ~/projects/school-system && <command>"
 
 ```bash
 make install      # uv sync + pnpm install
-make check        # THE gate: ruff, format, mypy, pytest, eslint, tsc, vitest, contract drift
+make check        # THE gate: ruff, format, pyright, pytest, eslint, tsc, vitest, contract drift
 make test         # pytest + vitest
 make contract     # regenerate openapi/openapi.json + web/src/api/generated/schema.d.ts
 make db-upgrade   # alembic upgrade head
