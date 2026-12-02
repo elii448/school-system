@@ -3,8 +3,8 @@
 Session **S01/26**. Source of truth: `.claude/commands/f01-foundation.md`, constrained by
 `.claude/PROTOCOL.md` and `.claude/ORDER.md`. Scope is the 26-feature sequence; this plan covers F01 only.
 
-Status: **planned, not started.** No implementation file has been created by this planning session.
-The only repository artifacts it produced are throwaway probes under `.tmp/probe*.sh`.
+Status: **implemented.** See `.claude/sessions/S01-foundation.md` for what shipped, the deviations
+from the command file, and the amendments created (A01-F03, A01-F23).
 
 ---
 
