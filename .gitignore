@@ -48,3 +48,6 @@ Thumbs.db
 
 # Generated TypeScript is COMMITTED (contract drift gate) — do not add
 # web/src/api/generated/ or openapi/openapi.json here.
+
+# TypeScript incremental build state
+*.tsbuildinfo

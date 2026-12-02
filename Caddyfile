@@ -1,0 +1,23 @@
+# One origin for the whole product: /api/* goes to FastAPI, everything else to Next.
+{
+	admin off
+	auto_https off
+}
+
+:80 {
+	encode gzip
+
+	@api path /api/*
+	handle @api {
+		reverse_proxy api:8000
+	}
+
+	handle {
+		reverse_proxy web:3000
+	}
+
+	log {
+		output stderr
+		format console
+	}
+}

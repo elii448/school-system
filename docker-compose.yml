@@ -1,0 +1,51 @@
+name: school-system
+
+services:
+  api:
+    build:
+      context: ./backend
+    environment:
+      ENVIRONMENT: production
+      DATABASE_URL: sqlite+aiosqlite:////app/data/school.db
+      BACKUP_DIR: /app/data/backups
+      # Override in .env before any real deployment.
+      SECRET_KEY: ${SECRET_KEY:-change-me-before-deploy}
+      SESSION_SECURE: "true"
+      ALLOWED_ORIGINS: '["http://localhost:8080"]'
+    volumes:
+      # SQLite is single-writer: exactly one process owns this file.
+      - school-data:/app/data
+    # One worker only — concurrency is the database's job, not uvicorn's.
+    command: ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./web
+    environment:
+      NODE_ENV: production
+      NEXT_PUBLIC_API_BASE: /api/v1
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  proxy:
+    image: caddy:2-alpine
+    ports:
+      # F24's Playwright suite defaults to http://localhost:8080.
+      - "8080:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      - api
+      - web
+    restart: unless-stopped
+
+volumes:
+  school-data:
