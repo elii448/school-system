@@ -135,6 +135,8 @@ web/src/api/generated/schema.d.ts
    `InstrumentedAttribute`; use `.column`.
 9. **Starlette 1.10 `_IncludedRouter`** — see "Route introspection" above.
 10. **`make seed` is a placeholder** until F09 ships `app/cli.py`; do not depend on it.
+11. **`pyright` is a Python package but runs on Node.** `make` and `scripts/check.sh` put the nvm
+    bin directory on `PATH`; a bare `uv run pyright` in a shell without `node` will fail.
 
 ## Stuck?
 

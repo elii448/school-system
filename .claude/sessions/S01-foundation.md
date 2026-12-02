@@ -54,6 +54,13 @@
   16. **`README.md` created at S01 instead of S25** (user request) — it already carries F25's required
       shape, so F25 extends it rather than creating it; recorded in amendment A01-F25.
       `CLAUDE.md` and `CONTRIBUTING.md` are owned by no feature.
+  17. **mypy replaced by pyright** (owner request, after the session was first reported). `mypy` is
+      removed from `backend/pyproject.toml`; `[tool.pyright]` sets `typeCheckingMode = "standard"`,
+      `pythonVersion = "3.12"`, `include = ["app"]` and the uv-managed `.venv`; `make typecheck`,
+      `scripts/check.sh`, `README.md`, `CLAUDE.md` and `CONTRIBUTING.md` now name pyright.
+      `f01-foundation.md:232` still says mypy and is deliberately left as history — `make check` is
+      the authoritative gate. Verified: 51 files checked, 0 errors, and an injected type error is
+      caught (`reportAssignmentType`).
 - **Contract drift:** yes, one deliberate change — the problem+json body now includes `code` (and
   passes extra members such as `retry_after_seconds`). Every request/response shape other than that
   matches the command file. `/health` and `/api/v1/health` both exist; `openapi/openapi.json` has two
