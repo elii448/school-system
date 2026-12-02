@@ -1,6 +1,6 @@
 # S01 · Foundation and contract pipeline
 
-- **Status:** done
+- Status: done
 - **Commands run:**
   - `wsl.exe -d Ubuntu-26.04 -- bash -lc "cd ~/projects/school-system && make install && make check"` → **PASS** (exit 0)
   - `wsl.exe -d Ubuntu-26.04 -- bash -lc "cd ~/projects/school-system && make contract && git diff --exit-code openapi/openapi.json web/src/api/generated/schema.d.ts"` → **PASS** (no diff)
