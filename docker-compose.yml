@@ -16,7 +16,16 @@ services:
       # SQLite is single-writer: exactly one process owns this file.
       - school-data:/app/data
     # One worker only — concurrency is the database's job, not uvicorn's.
-    command: ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+    #
+    # Caddy is the only published entry point (see Caddyfile), so without this
+    # the TCP peer is always the proxy: the login limiter would degrade to one
+    # shared bucket and sessions.ip/audit.ip would record the proxy. Trust the
+    # compose network's address pool to let uvicorn resolve X-Forwarded-For.
+    # Caddy appends the connecting client to that header and uvicorn takes the
+    # right-most untrusted hop, so a client-supplied value cannot spoof it.
+    # 172.16.0.0/12 is Docker's default pool range; widen it if the host
+    # overrides the default address pools.
+    command: ["uv", "run", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1", "--proxy-headers", "--forwarded-allow-ips", "172.16.0.0/12,127.0.0.1"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"]
       interval: 30s
