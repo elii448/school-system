@@ -5,11 +5,42 @@ session: 23
 depends: [F02, F03, F04, F05, F06, F07, F08, F09, F10, F11, F12, F13, F14, F15, F16]
 unblocks: [F25]
 exclusive: false
+branch: feat/security-hardening/f23
+branched_from: feat/system-backup-ui/f22
 description: "F23 · S23 Security and audit hardening"
 argument-hint: "[optional scope note]"
 ---
 
 # F23 · Security and audit hardening
+
+## Branch
+
+- **Branch:** `feat/security-hardening/f23`
+- **Branched from:** `feat/system-backup-ui/f22` — the S22 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/system-backup-ui/f22` (stacked PR). Retarget to `main` only after S22's
+  PR merges.
+
+```bash
+git switch feat/system-backup-ui/f22
+git switch -c feat/security-hardening/f23
+```
+
+> **Guardrail — stop if S22 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S22-system-backup-ui.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/system-backup-ui/f22` succeeds.
+> 3. On `feat/security-hardening/f23`, this exits 0:
+>    `git merge-base --is-ancestor feat/system-backup-ui/f22 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S22 record. The sequence is strictly serial: S23's contract assumes the state
+> S22 left behind.
+>
+> This feature is done only when `.claude/sessions/S23-security-hardening.md` says `- Status: done`;
+> that record is what lets S24 begin.
 
 ## Session
 

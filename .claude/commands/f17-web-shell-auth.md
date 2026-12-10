@@ -5,11 +5,42 @@ session: 17
 depends: [F02]
 unblocks: [F24]
 exclusive: true
+branch: feat/web-shell-auth/f17
+branched_from: feat/transcripts/f16
 description: "F17 · S17 Web shell, auth UI and role navigation"
 argument-hint: "[optional scope note]"
 ---
 
 # F17 · Web shell, auth UI and role navigation
+
+## Branch
+
+- **Branch:** `feat/web-shell-auth/f17`
+- **Branched from:** `feat/transcripts/f16` — the S16 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/transcripts/f16` (stacked PR). Retarget to `main` only after S16's
+  PR merges.
+
+```bash
+git switch feat/transcripts/f16
+git switch -c feat/web-shell-auth/f17
+```
+
+> **Guardrail — stop if S16 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S16-transcripts.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/transcripts/f16` succeeds.
+> 3. On `feat/web-shell-auth/f17`, this exits 0:
+>    `git merge-base --is-ancestor feat/transcripts/f16 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S16 record. The sequence is strictly serial: S17's contract assumes the state
+> S16 left behind.
+>
+> This feature is done only when `.claude/sessions/S17-web-shell-auth.md` says `- Status: done`;
+> that record is what lets S18 begin.
 
 ## Session
 

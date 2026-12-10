@@ -5,11 +5,42 @@ session: 14
 depends: [F06, F10]
 unblocks: [F16, F21, F23]
 exclusive: true
+branch: feat/progression/f14
+branched_from: feat/grades/f13
 description: "F14 · S14 Progression and status events"
 argument-hint: "[optional scope note]"
 ---
 
 # F14 · Progression and status events
+
+## Branch
+
+- **Branch:** `feat/progression/f14`
+- **Branched from:** `feat/grades/f13` — the S13 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/grades/f13` (stacked PR). Retarget to `main` only after S13's
+  PR merges.
+
+```bash
+git switch feat/grades/f13
+git switch -c feat/progression/f14
+```
+
+> **Guardrail — stop if S13 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S13-grades.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/grades/f13` succeeds.
+> 3. On `feat/progression/f14`, this exits 0:
+>    `git merge-base --is-ancestor feat/grades/f13 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S13 record. The sequence is strictly serial: S14's contract assumes the state
+> S13 left behind.
+>
+> This feature is done only when `.claude/sessions/S14-progression.md` says `- Status: done`;
+> that record is what lets S15 begin.
 
 ## Session
 

@@ -5,11 +5,42 @@ session: 13
 depends: [F10]
 unblocks: [F16, F21, F23]
 exclusive: true
+branch: feat/grades/f13
+branched_from: feat/enrollment-charges/f12
 description: "F13 · S13 Grades"
 argument-hint: "[optional scope note]"
 ---
 
 # F13 · Grades
+
+## Branch
+
+- **Branch:** `feat/grades/f13`
+- **Branched from:** `feat/enrollment-charges/f12` — the S12 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/enrollment-charges/f12` (stacked PR). Retarget to `main` only after S12's
+  PR merges.
+
+```bash
+git switch feat/enrollment-charges/f12
+git switch -c feat/grades/f13
+```
+
+> **Guardrail — stop if S12 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S12-enrollment-charges.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/enrollment-charges/f12` succeeds.
+> 3. On `feat/grades/f13`, this exits 0:
+>    `git merge-base --is-ancestor feat/enrollment-charges/f12 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S12 record. The sequence is strictly serial: S13's contract assumes the state
+> S12 left behind.
+>
+> This feature is done only when `.claude/sessions/S13-grades.md` says `- Status: done`;
+> that record is what lets S14 begin.
 
 ## Session
 
