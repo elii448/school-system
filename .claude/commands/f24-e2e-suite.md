@@ -5,11 +5,42 @@ session: 24
 depends: [F17, F18, F19, F20, F21, F22]
 unblocks: [F26]
 exclusive: true
+branch: feat/e2e-suite/f24
+branched_from: feat/security-hardening/f23
 description: "F24 · S24 End-to-end suite"
 argument-hint: "[optional scope note]"
 ---
 
 # F24 · End-to-end suite
+
+## Branch
+
+- **Branch:** `feat/e2e-suite/f24`
+- **Branched from:** `feat/security-hardening/f23` — the S23 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/security-hardening/f23` (stacked PR). Retarget to `main` only after S23's
+  PR merges.
+
+```bash
+git switch feat/security-hardening/f23
+git switch -c feat/e2e-suite/f24
+```
+
+> **Guardrail — stop if S23 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S23-security-hardening.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/security-hardening/f23` succeeds.
+> 3. On `feat/e2e-suite/f24`, this exits 0:
+>    `git merge-base --is-ancestor feat/security-hardening/f23 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S23 record. The sequence is strictly serial: S24's contract assumes the state
+> S23 left behind.
+>
+> This feature is done only when `.claude/sessions/S24-e2e-suite.md` says `- Status: done`;
+> that record is what lets S25 begin.
 
 ## Session
 

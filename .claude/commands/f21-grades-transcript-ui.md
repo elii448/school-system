@@ -5,11 +5,42 @@ session: 21
 depends: [F13, F14, F16]
 unblocks: [F24, F25]
 exclusive: true
+branch: feat/grades-transcript-ui/f21
+branched_from: feat/accounting-ui/f20
 description: "F21 · S21 Grades, progression and transcript UI"
 argument-hint: "[optional scope note]"
 ---
 
 # F21 · Grades, progression and transcript UI
+
+## Branch
+
+- **Branch:** `feat/grades-transcript-ui/f21`
+- **Branched from:** `feat/accounting-ui/f20` — the S20 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/accounting-ui/f20` (stacked PR). Retarget to `main` only after S20's
+  PR merges.
+
+```bash
+git switch feat/accounting-ui/f20
+git switch -c feat/grades-transcript-ui/f21
+```
+
+> **Guardrail — stop if S20 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S20-accounting-ui.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/accounting-ui/f20` succeeds.
+> 3. On `feat/grades-transcript-ui/f21`, this exits 0:
+>    `git merge-base --is-ancestor feat/accounting-ui/f20 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S20 record. The sequence is strictly serial: S21's contract assumes the state
+> S20 left behind.
+>
+> This feature is done only when `.claude/sessions/S21-grades-transcript-ui.md` says `- Status: done`;
+> that record is what lets S22 begin.
 
 ## Session
 

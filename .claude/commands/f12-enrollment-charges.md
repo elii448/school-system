@@ -5,11 +5,42 @@ session: 12
 depends: [F10, F11]
 unblocks: [F19, F23]
 exclusive: true
+branch: feat/enrollment-charges/f12
+branched_from: feat/ledger-engine/f11
 description: "F12 · S12 Enrollment to tuition auto-posting"
 argument-hint: "[optional scope note]"
 ---
 
 # F12 · Enrollment → tuition auto-posting
+
+## Branch
+
+- **Branch:** `feat/enrollment-charges/f12`
+- **Branched from:** `feat/ledger-engine/f11` — the S11 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/ledger-engine/f11` (stacked PR). Retarget to `main` only after S11's
+  PR merges.
+
+```bash
+git switch feat/ledger-engine/f11
+git switch -c feat/enrollment-charges/f12
+```
+
+> **Guardrail — stop if S11 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S11-ledger-engine.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/ledger-engine/f11` succeeds.
+> 3. On `feat/enrollment-charges/f12`, this exits 0:
+>    `git merge-base --is-ancestor feat/ledger-engine/f11 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S11 record. The sequence is strictly serial: S12's contract assumes the state
+> S11 left behind.
+>
+> This feature is done only when `.claude/sessions/S12-enrollment-charges.md` says `- Status: done`;
+> that record is what lets S13 begin.
 
 ## Session
 

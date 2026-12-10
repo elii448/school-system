@@ -5,11 +5,42 @@ session: 10
 depends: [F06, F07, F08]
 unblocks: [F12, F13, F14, F15, F16, F19, F23]
 exclusive: true
+branch: feat/enrollment-core/f10
+branched_from: feat/backup-restore/f09
 description: "F10 · S10 Enrollment core"
 argument-hint: "[optional scope note]"
 ---
 
 # F10 · Enrollment core
+
+## Branch
+
+- **Branch:** `feat/enrollment-core/f10`
+- **Branched from:** `feat/backup-restore/f09` — the S09 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/backup-restore/f09` (stacked PR). Retarget to `main` only after S09's
+  PR merges.
+
+```bash
+git switch feat/backup-restore/f09
+git switch -c feat/enrollment-core/f10
+```
+
+> **Guardrail — stop if S09 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S09-backup-restore.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/backup-restore/f09` succeeds.
+> 3. On `feat/enrollment-core/f10`, this exits 0:
+>    `git merge-base --is-ancestor feat/backup-restore/f09 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S09 record. The sequence is strictly serial: S10's contract assumes the state
+> S09 left behind.
+>
+> This feature is done only when `.claude/sessions/S10-enrollment-core.md` says `- Status: done`;
+> that record is what lets S11 begin.
 
 ## Session
 

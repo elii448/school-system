@@ -5,11 +5,42 @@ session: 18
 depends: [F03, F04, F05, F06, F08]
 unblocks: [F24]
 exclusive: true
+branch: feat/admin-config-ui/f18
+branched_from: feat/web-shell-auth/f17
 description: "F18 · S18 Admin configuration UI"
 argument-hint: "[optional scope note]"
 ---
 
 # F18 · Admin configuration UI
+
+## Branch
+
+- **Branch:** `feat/admin-config-ui/f18`
+- **Branched from:** `feat/web-shell-auth/f17` — the S17 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/web-shell-auth/f17` (stacked PR). Retarget to `main` only after S17's
+  PR merges.
+
+```bash
+git switch feat/web-shell-auth/f17
+git switch -c feat/admin-config-ui/f18
+```
+
+> **Guardrail — stop if S17 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S17-web-shell-auth.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/web-shell-auth/f17` succeeds.
+> 3. On `feat/admin-config-ui/f18`, this exits 0:
+>    `git merge-base --is-ancestor feat/web-shell-auth/f17 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S17 record. The sequence is strictly serial: S18's contract assumes the state
+> S17 left behind.
+>
+> This feature is done only when `.claude/sessions/S18-admin-config-ui.md` says `- Status: done`;
+> that record is what lets S19 begin.
 
 ## Session
 

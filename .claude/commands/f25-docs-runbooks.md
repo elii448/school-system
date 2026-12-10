@@ -5,11 +5,42 @@ session: 25
 depends: [F21, F23]
 unblocks: [F26]
 exclusive: true
+branch: feat/docs-runbooks/f25
+branched_from: feat/e2e-suite/f24
 description: "F25 · S25 Documentation, runbooks and handover"
 argument-hint: "[optional scope note]"
 ---
 
 # F25 · Documentation, runbooks and handover
+
+## Branch
+
+- **Branch:** `feat/docs-runbooks/f25`
+- **Branched from:** `feat/e2e-suite/f24` — the S24 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/e2e-suite/f24` (stacked PR). Retarget to `main` only after S24's
+  PR merges.
+
+```bash
+git switch feat/e2e-suite/f24
+git switch -c feat/docs-runbooks/f25
+```
+
+> **Guardrail — stop if S24 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S24-e2e-suite.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/e2e-suite/f24` succeeds.
+> 3. On `feat/docs-runbooks/f25`, this exits 0:
+>    `git merge-base --is-ancestor feat/e2e-suite/f24 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S24 record. The sequence is strictly serial: S25's contract assumes the state
+> S24 left behind.
+>
+> This feature is done only when `.claude/sessions/S25-docs-runbooks.md` says `- Status: done`;
+> that record is what lets S26 begin.
 
 ## Session
 
