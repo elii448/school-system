@@ -5,11 +5,42 @@ session: 26
 depends: [F24, F25]
 unblocks: []
 exclusive: true
+branch: feat/release-gate/f26
+branched_from: feat/docs-runbooks/f25
 description: "F26 · S26 Release gate and restore sign-off"
 argument-hint: "[optional scope note]"
 ---
 
 # F26 · Release gate and restore sign-off
+
+## Branch
+
+- **Branch:** `feat/release-gate/f26`
+- **Branched from:** `feat/docs-runbooks/f25` — the S25 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/docs-runbooks/f25` (stacked PR). Retarget to `main` only after S25's
+  PR merges.
+
+```bash
+git switch feat/docs-runbooks/f25
+git switch -c feat/release-gate/f26
+```
+
+> **Guardrail — stop if S25 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S25-docs-runbooks.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/docs-runbooks/f25` succeeds.
+> 3. On `feat/release-gate/f26`, this exits 0:
+>    `git merge-base --is-ancestor feat/docs-runbooks/f25 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S25 record. The sequence is strictly serial: S26's contract assumes the state
+> S25 left behind.
+>
+> This feature is done only when `.claude/sessions/S26-release-gate.md` says `- Status: done`;
+> that record closes the sequence and releases `v0.1.0`.
 
 ## Session
 

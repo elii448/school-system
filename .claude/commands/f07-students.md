@@ -5,11 +5,42 @@ session: 7
 depends: [F02]
 unblocks: [F10, F11, F23]
 exclusive: true
+branch: feat/students/f07
+branched_from: feat/school-years/f06
 description: "F07 · S07 Students"
 argument-hint: "[optional scope note]"
 ---
 
 # F07 · Students
+
+## Branch
+
+- **Branch:** `feat/students/f07`
+- **Branched from:** `feat/school-years/f06` — the S06 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/school-years/f06` (stacked PR). Retarget to `main` only after S06's
+  PR merges.
+
+```bash
+git switch feat/school-years/f06
+git switch -c feat/students/f07
+```
+
+> **Guardrail — stop if S06 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S06-school-years.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/school-years/f06` succeeds.
+> 3. On `feat/students/f07`, this exits 0:
+>    `git merge-base --is-ancestor feat/school-years/f06 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S06 record. The sequence is strictly serial: S07's contract assumes the state
+> S06 left behind.
+>
+> This feature is done only when `.claude/sessions/S07-students.md` says `- Status: done`;
+> that record is what lets S08 begin.
 
 ## Session
 

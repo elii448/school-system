@@ -5,11 +5,42 @@ session: 9
 depends: [F01]
 unblocks: [F22, F23]
 exclusive: true
+branch: feat/backup-restore/f09
+branched_from: feat/fee-schedules/f08
 description: "F09 · S09 Backup, restore and exports"
 argument-hint: "[optional scope note]"
 ---
 
 # F09 · Backup, restore and exports
+
+## Branch
+
+- **Branch:** `feat/backup-restore/f09`
+- **Branched from:** `feat/fee-schedules/f08` — the S08 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/fee-schedules/f08` (stacked PR). Retarget to `main` only after S08's
+  PR merges.
+
+```bash
+git switch feat/fee-schedules/f08
+git switch -c feat/backup-restore/f09
+```
+
+> **Guardrail — stop if S08 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S08-fee-schedules.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/fee-schedules/f08` succeeds.
+> 3. On `feat/backup-restore/f09`, this exits 0:
+>    `git merge-base --is-ancestor feat/fee-schedules/f08 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S08 record. The sequence is strictly serial: S09's contract assumes the state
+> S08 left behind.
+>
+> This feature is done only when `.claude/sessions/S09-backup-restore.md` says `- Status: done`;
+> that record is what lets S10 begin.
 
 ## Session
 

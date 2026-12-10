@@ -5,11 +5,42 @@ session: 16
 depends: [F10, F13, F14]
 unblocks: [F21, F23]
 exclusive: true
+branch: feat/transcripts/f16
+branched_from: feat/reports/f15
 description: "F16 · S16 Transcripts"
 argument-hint: "[optional scope note]"
 ---
 
 # F16 · Transcripts
+
+## Branch
+
+- **Branch:** `feat/transcripts/f16`
+- **Branched from:** `feat/reports/f15` — the S15 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/reports/f15` (stacked PR). Retarget to `main` only after S15's
+  PR merges.
+
+```bash
+git switch feat/reports/f15
+git switch -c feat/transcripts/f16
+```
+
+> **Guardrail — stop if S15 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S15-reports.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/reports/f15` succeeds.
+> 3. On `feat/transcripts/f16`, this exits 0:
+>    `git merge-base --is-ancestor feat/reports/f15 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S15 record. The sequence is strictly serial: S16's contract assumes the state
+> S15 left behind.
+>
+> This feature is done only when `.claude/sessions/S16-transcripts.md` says `- Status: done`;
+> that record is what lets S17 begin.
 
 ## Session
 

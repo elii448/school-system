@@ -5,11 +5,42 @@ session: 20
 depends: [F11, F15]
 unblocks: [F24]
 exclusive: true
+branch: feat/accounting-ui/f20
+branched_from: feat/enrollment-desk-ui/f19
 description: "F20 · S20 Accounting and ledger UI"
 argument-hint: "[optional scope note]"
 ---
 
 # F20 · Accounting and ledger UI
+
+## Branch
+
+- **Branch:** `feat/accounting-ui/f20`
+- **Branched from:** `feat/enrollment-desk-ui/f19` — the S19 branch. Never branch from `main`,
+  from an earlier feature, or from a later one.
+- **PR base:** `feat/enrollment-desk-ui/f19` (stacked PR). Retarget to `main` only after S19's
+  PR merges.
+
+```bash
+git switch feat/enrollment-desk-ui/f19
+git switch -c feat/accounting-ui/f20
+```
+
+> **Guardrail — stop if S19 is not done.** Before creating the branch or editing any file,
+> verify:
+>
+> 1. `.claude/sessions/S19-enrollment-desk-ui.md` exists and its status line is `- Status: done`.
+> 2. `git rev-parse --verify feat/enrollment-desk-ui/f19` succeeds.
+> 3. On `feat/accounting-ui/f20`, this exits 0:
+>    `git merge-base --is-ancestor feat/enrollment-desk-ui/f19 HEAD`.
+>
+> If any check fails: **do not implement this feature.** Make no commit and do not work around the
+> gap — stop and flag it to the user with the failing check and the missing or partial
+> S19 record. The sequence is strictly serial: S20's contract assumes the state
+> S19 left behind.
+>
+> This feature is done only when `.claude/sessions/S20-accounting-ui.md` says `- Status: done`;
+> that record is what lets S21 begin.
 
 ## Session
 
