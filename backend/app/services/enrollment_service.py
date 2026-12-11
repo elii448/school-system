@@ -38,6 +38,7 @@ from app.models.enrollment import Enrollment
 from app.models.level import Level
 from app.models.school_year import SchoolYear
 from app.models.section import Section
+from app.models.status_event import StatusEvent
 from app.models.student import Student
 from app.models.user import User
 from app.pagination import Page, PageParams, paginate
@@ -213,6 +214,26 @@ async def _raise_if_active(db: AsyncSession, student_id: int, school_year_id: in
         raise conflict
 
 
+async def _has_graduated(db: AsyncSession, student_id: int) -> bool:
+    """Whether the student carries a ``graduated`` decision, in any year.
+
+    "Graduated" is derived from ``status_events`` rather than from a column on
+    ``students``: F14 does not own that table, and a flag there could drift out of
+    step with the append-only decision that produced it.
+    """
+    row = (
+        await db.execute(
+            select(StatusEvent.id)
+            .where(
+                StatusEvent.student_id == student_id,
+                StatusEvent.decision == "graduated",
+            )
+            .limit(1)
+        )
+    ).first()
+    return row is not None
+
+
 def _append_status_note(notes: str | None, current: str, requested: str, reason: str | None) -> str:
     """One server-authored line per change, appended to whatever history exists."""
     line = f"{settings.today().isoformat()}: {current} -> {requested}"
@@ -323,6 +344,7 @@ async def create_enrollment(
     section_id: int | None,
     enrollment_date: dt.date | None,
     notes: str | None,
+    allow_graduated: bool = False,
 ) -> EnrollmentDetail:
     """Create the one active enrollment for ``(student, year)``.
 
@@ -336,6 +358,17 @@ async def create_enrollment(
         raise NotFound(f"Student {student_id} does not exist", code="student_not_found")
     if not student.is_active:
         raise _field_error("inactive_student", "student_id", f"Student {student_id} is not active")
+
+    # 1b. A graduated student is not enrolled again unless the registrar says so
+    # explicitly (``allow_graduated``), and that override is recorded in the audit
+    # row — a bare flag on a non-graduated student leaves no trace.
+    graduated = await _has_graduated(db, student_id)
+    if graduated and not allow_graduated:
+        raise Conflict(
+            f"Student {student_id} has graduated and cannot be enrolled again",
+            code="student_graduated",
+            errors=[{"student_id": student_id}],
+        )
 
     # 2. The school year exists. The registrar does not need it to be *active*:
     # enrolling into a future year is legitimate.
@@ -401,37 +434,57 @@ async def create_enrollment(
             code="already_enrolled",
         ) from None
 
+    after = _snapshot(enrollment)
+    if graduated:
+        # Only reachable with ``allow_graduated``: an override that actually
+        # happened, not a flag that was merely accepted.
+        after["graduated_override"] = True
     await audit.record(
         db,
         actor=actor,
         action="enrollment.created",
         entity_type="enrollment",
         entity_id=enrollment.id,
-        after=_snapshot(enrollment),
+        after=after,
     )
     await db.commit()
     return await _load_detail(db, enrollment.id)
 
 
-async def change_status(
+async def apply_status_transition(
     db: AsyncSession,
     *,
     actor: User,
-    enrollment_id: int,
+    enrollment: Enrollment,
     status: str,
     reason: str | None,
-) -> EnrollmentDetail:
-    """Apply one allowed transition, appending the reason to ``notes``."""
-    enrollment = await db.get(Enrollment, enrollment_id)
-    if enrollment is None:
-        raise NotFound(f"Enrollment {enrollment_id} does not exist", code="enrollment_not_found")
+) -> str:
+    """Validate and apply one allowed transition inside the caller's transaction.
 
+    Returns the status the enrollment had **before** the transition. Deliberately
+    no commit: F14 records a progression decision in the same transaction, so the
+    event, the status change and both audit rows land or roll back together.
+    ``change_status`` is the HTTP path and commits immediately after this returns.
+
+    The caller must have gated ``actor`` on ``enrollment:write`` or ``grades:write``
+    already; this seam does not re-check the capability.
+    """
     current = enrollment.status
     if status not in ALLOWED_TRANSITIONS.get(current, frozenset()):
         raise Conflict(
             f"Cannot change an enrollment from {current!r} to {status!r}",
             code="invalid_transition",
             extra={"current_status": current, "requested_status": status},
+        )
+
+    # F14's graduated guard belongs here too, not only on create: re-activating a
+    # dropped row is the other door back into an enrollment, and a graduate has no
+    # way back in. No override exists on this path, so the refusal is absolute.
+    if status == "enrolled" and await _has_graduated(db, enrollment.student_id):
+        raise Conflict(
+            f"Student {enrollment.student_id} has graduated and cannot be enrolled again",
+            code="student_graduated",
+            errors=[{"student_id": enrollment.student_id}],
         )
 
     before = _snapshot(enrollment)
@@ -463,9 +516,28 @@ async def change_status(
         actor=actor,
         action="enrollment.status_changed",
         entity_type="enrollment",
-        entity_id=enrollment_id,
+        entity_id=enrollment.id,
         before=before,
         after=_snapshot(enrollment),
+    )
+    return current
+
+
+async def change_status(
+    db: AsyncSession,
+    *,
+    actor: User,
+    enrollment_id: int,
+    status: str,
+    reason: str | None,
+) -> EnrollmentDetail:
+    """Apply one allowed transition, appending the reason to ``notes``."""
+    enrollment = await db.get(Enrollment, enrollment_id)
+    if enrollment is None:
+        raise NotFound(f"Enrollment {enrollment_id} does not exist", code="enrollment_not_found")
+
+    await apply_status_transition(
+        db, actor=actor, enrollment=enrollment, status=status, reason=reason
     )
     await db.commit()
     return await _load_detail(db, enrollment_id)
