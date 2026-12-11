@@ -67,6 +67,9 @@ class EnrollmentSummary(ORMBase):
     enrollment_date: dt.date
     created_at: dt.datetime
     updated_at: dt.datetime
+    # F12: so the list can flag an unbilled student without a second call.
+    unbilled: bool = False
+    balance_minor: int | None = None
 
     @field_validator("created_at", "updated_at")
     @classmethod
@@ -81,6 +84,8 @@ class EnrollmentDetail(EnrollmentSummary):
     notes: str | None
     enrolled_by: int | None
     enrolled_by_name: str | None
+    # F12: rows created by *this* request; always 0 on a read path.
+    charges_posted: int = 0
 
 
 class EnrollmentCreateRequest(BaseModel):
