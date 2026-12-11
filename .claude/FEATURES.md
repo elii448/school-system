@@ -88,7 +88,7 @@ exists. This table is a convenience copy; update it only if the environment allo
 | F10 | pending | |
 | F11 | pending | |
 | F12 | done | S12 — auto-post on enroll, unbilled flag/filter; billing level frozen after first posting |
-| F13 | pending | |
+| F13 | done | S13 — idempotent batch upsert, remarks from the level threshold, year-spanning reads |
 | F14 | pending | |
 | F15 | pending | |
 | F16 | pending | |
