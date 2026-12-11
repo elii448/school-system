@@ -35,7 +35,7 @@ from app.schemas.enrollment import (
     EnrollmentUpdateRequest,
     SuggestedPlacement,
 )
-from app.services import enrollment_service
+from app.services import enrollment_charge_service, enrollment_service
 
 router = APIRouter()
 
@@ -64,8 +64,13 @@ async def list_enrollments(
     level_id: FilterId = None,
     section_id: FilterId = None,
     status: EnrollmentStatus | None = None,
+    unbilled: bool | None = None,
 ) -> Page[EnrollmentSummary]:
-    """One page of enrollments, filterable by student, year, level, section and status."""
+    """One page of enrollments, filterable by student, year, level, section and status.
+
+    ``?unbilled=true`` keeps only the enrollments with no effective charge — the
+    accounting worklist F12 exists to make visible.
+    """
     return await enrollment_service.list_enrollments(
         db,
         student_id=student_id,
@@ -73,6 +78,7 @@ async def list_enrollments(
         level_id=level_id,
         section_id=section_id,
         status=status,
+        unbilled=unbilled,
         page=params,
     )
 
@@ -115,8 +121,13 @@ async def get_enrollment(
 async def create_enrollment(
     payload: EnrollmentCreateRequest, db: DbSession, actor: EnrollmentWriter
 ) -> EnrollmentDetail:
-    """Create the one active enrollment for this student and school year."""
-    return await enrollment_service.create_enrollment(
+    """Create the one active enrollment, then post its tuition charges.
+
+    The charge is posted **after** the enrollment commits (``A11-F12``): a ledger
+    failure leaves a real enrollment that is ``unbilled`` and retryable, rather
+    than a registrar who cannot enroll anybody.
+    """
+    detail = await enrollment_service.create_enrollment(
         db,
         actor=actor,
         student_id=payload.student_id,
@@ -126,6 +137,8 @@ async def create_enrollment(
         enrollment_date=payload.enrollment_date,
         notes=payload.notes,
     )
+    result = await enrollment_charge_service.post_enrollment_charges(db, detail, actor)
+    return enrollment_charge_service.apply_result(detail, result)
 
 
 @router.patch(
@@ -162,11 +175,19 @@ async def change_enrollment_status(
     db: DbSession,
     actor: EnrollmentWriter,
 ) -> EnrollmentDetail:
-    """Move the enrollment along its state machine, recording the reason in notes."""
-    return await enrollment_service.change_status(
+    """Move the enrollment along its state machine, recording the reason in notes.
+
+    A transition **to** ``enrolled`` (the ``dropped -> enrolled`` re-activation)
+    re-runs the posting with the same deterministic keys, so nothing duplicates.
+    """
+    detail = await enrollment_service.change_status(
         db,
         actor=actor,
         enrollment_id=enrollment_id,
         status=payload.status,
         reason=payload.reason,
     )
+    if payload.status != "enrolled":
+        return detail
+    result = await enrollment_charge_service.post_enrollment_charges(db, detail, actor)
+    return enrollment_charge_service.apply_result(detail, result)

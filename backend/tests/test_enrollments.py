@@ -54,9 +54,17 @@ SUMMARY_KEYS = {
     "enrollment_date",
     "created_at",
     "updated_at",
+    # F12: the charge state travels with every enrollment read.
+    "unbilled",
+    "balance_minor",
 }
 
-DETAIL_KEYS = SUMMARY_KEYS | {"notes", "enrolled_by", "enrolled_by_name"}
+DETAIL_KEYS = SUMMARY_KEYS | {
+    "notes",
+    "enrolled_by",
+    "enrolled_by_name",
+    "charges_posted",  # F12: rows created by this request
+}
 
 ENVELOPE_KEYS = {"items", "total", "page", "page_size"}
 
@@ -865,7 +873,13 @@ async def test_create_status_and_placement_changes_are_audited(auth_client, audi
         f"{ENROLLMENTS_URL}/{created['id']}", json={"section_id": second_section["id"]}
     )
 
-    rows = [row for row in await audit_rows() if row.entity_type == "enrollment"]
+    # F12's ``enrollment.unbilled`` marker is asserted in test_enrollment_charges.py;
+    # it fires on the charge-free path too, so it is filtered rather than re-indexed.
+    rows = [
+        row
+        for row in await audit_rows()
+        if row.entity_type == "enrollment" and row.action != "enrollment.unbilled"
+    ]
 
     assert [row.action for row in rows] == [
         "enrollment.created",

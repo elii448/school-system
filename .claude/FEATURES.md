@@ -87,7 +87,7 @@ exists. This table is a convenience copy; update it only if the environment allo
 | F09 | pending | |
 | F10 | pending | |
 | F11 | pending | |
-| F12 | pending | |
+| F12 | done | S12 — auto-post on enroll, unbilled flag/filter; billing level frozen after first posting |
 | F13 | pending | |
 | F14 | pending | |
 | F15 | pending | |
