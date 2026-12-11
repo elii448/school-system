@@ -136,6 +136,8 @@ async def create_enrollment(
         section_id=payload.section_id,
         enrollment_date=payload.enrollment_date,
         notes=payload.notes,
+        # F14: the only way the body's graduated override reaches the guard.
+        allow_graduated=payload.allow_graduated,
     )
     result = await enrollment_charge_service.post_enrollment_charges(db, detail, actor)
     return enrollment_charge_service.apply_result(detail, result)
