@@ -46,6 +46,7 @@ from app.schemas.enrollment import (
     EnrollmentSummary,
     SuggestedPlacement,
 )
+from app.services import enrollment_charge_service
 
 # The state machine. ``transferred_out`` and ``completed`` are terminal, and a
 # same-status request is not a transition (it is a 409, not a no-op).
@@ -134,7 +135,7 @@ async def _load_detail(db: AsyncSession, enrollment_id: int) -> EnrollmentDetail
     row = (await db.execute(_detail_statement().where(Enrollment.id == enrollment_id))).first()
     if row is None:
         raise NotFound(f"Enrollment {enrollment_id} does not exist", code="enrollment_not_found")
-    return _detail_from_row(row)
+    return await enrollment_charge_service.decorate_detail(db, _detail_from_row(row))
 
 
 def _section_mismatch(section_id: int, school_year_id: int, level_id: int) -> ValidationFailed:
@@ -229,9 +230,14 @@ async def list_enrollments(
     level_id: int | None,
     section_id: int | None,
     status: str | None,
+    unbilled: bool | None,
     page: PageParams,
 ) -> Page[EnrollmentSummary]:
-    """One page of enrollments, ordered by ``id``, names joined in one query."""
+    """One page of enrollments, ordered by ``id``, names joined in one query.
+
+    ``unbilled`` is F12's one filter: ``True`` keeps the enrollments with no
+    effective charge, ``False`` the billed ones, ``None`` everything.
+    """
     statement = select(Enrollment)
     if student_id is not None:
         statement = statement.where(Enrollment.student_id == student_id)
@@ -243,6 +249,9 @@ async def list_enrollments(
         statement = statement.where(Enrollment.section_id == section_id)
     if status is not None:
         statement = statement.where(Enrollment.status == status)
+    if unbilled is not None:
+        condition = enrollment_charge_service.unbilled_condition()
+        statement = statement.where(condition if unbilled else ~condition)
     statement = statement.order_by(Enrollment.id)
 
     rows = await paginate(db, statement, page.page, page.page_size)
@@ -255,7 +264,7 @@ async def list_enrollments(
         summaries = [by_id[item.id] for item in items if item.id in by_id]
 
     return Page[EnrollmentSummary](
-        items=summaries,
+        items=await enrollment_charge_service.decorate_summaries(db, summaries),
         total=rows.total,
         page=rows.page,
         page_size=rows.page_size,
