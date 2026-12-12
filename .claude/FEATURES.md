@@ -91,7 +91,7 @@ exists. This table is a convenience copy; update it only if the environment allo
 | F13 | done | S13 — idempotent batch upsert, remarks from the level threshold, year-spanning reads |
 | F14 | done | S14 — append-only decisions, enrollment coupling, graduated guard (and the status-route bypass closed) |
 | F15 | done | S15 — enrollment summary, ledger summary, adjustment log, reconciliation CSV; effective-entries totals agree with `/ledger`; CSV is BOM/CRLF with formula neutralisation |
-| F16 | pending | |
+| F16 | done | S16 — derived transcript across years; one row per enrollment, a decision-only year rendered with null placement, HALF_UP Decimal average as a JSON number, role-gated read for all three staff roles |
 | F17 | pending | |
 | F18 | pending | |
 | F19 | pending | |
