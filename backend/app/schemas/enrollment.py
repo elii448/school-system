@@ -99,6 +99,9 @@ class EnrollmentCreateRequest(BaseModel):
     section_id: int | None = Field(default=None, gt=0, le=SQLITE_INT_MAX)
     enrollment_date: dt.date | None = None
     notes: str | None = Field(default=None, max_length=NOTES_MAX_LENGTH)
+    # F14: a graduated student is refused unless the registrar overrides it; the
+    # audit row records that the override happened.
+    allow_graduated: bool = False
 
     @field_validator("notes", mode="before")
     @classmethod
